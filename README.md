@@ -1,70 +1,136 @@
-# Getting Started with Create React App
+# Frontend-1
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React frontend for Creating Wings authentication and registration, integrated with an Auth0-enabled Next.js backend.
+
+## Features
+
+- Login screen with Google/Auth0 sign-in button
+- Redirects to backend Auth0 route (`/auth/login`) with post-login return target
+- Registration form for new users
+- Prefills `email` and `fullName` from URL query params after Auth0 login
+- Terms and conditions modal sourced from a local text asset
+- Client-side validation for:
+  - terms acceptance
+  - age confirmation (18+)
+  - location format (`City, State`)
+- Submits profile data to backend registration API (`POST /api/register`)
+
+## Tech Stack
+
+- React 19
+- React Router v6
+- Create React App (react-scripts 5)
+
+## Project Structure
+
+```text
+src/
+  App.js                       # Router and page routes
+  components/
+    Login.js                   # Login UI + Auth0 redirect
+    Registration.js            # Registration form + API submit
+    withRouter.js              # Class component router helper
+  utils/
+    validators.js              # Form validation helpers
+    api.js                     # Generic register helper (not primary flow)
+  assets/
+    terms.txt                  # Terms & conditions content
+```
+
+## App Routes
+
+- `/` -> Login page
+- `/login` -> Login page
+- `/register` -> Registration page
+
+## Environment Variables
+
+Create `.env` (or `.env.local`) in this project root:
+
+```bash
+REACT_APP_AUTH_BACKEND_URL=http://localhost:3001
+```
+
+Notes:
+- `REACT_APP_AUTH_BACKEND_URL` must point to your backend (the `auth0-nextjs` app).
+- After changing env vars, restart the dev server.
+
+## Backend Contract
+
+This frontend expects the backend to provide:
+
+- `GET /auth/login`
+  - used by the login button
+  - current flow calls:
+    - `/auth/login?connection=google-oauth2&returnTo=/post-login`
+- `GET /post-login`
+  - backend decides whether user is existing/new and redirects accordingly
+- `POST /api/register`
+  - receives registration JSON and stores/upserts the user
+
+### Registration Payload Sent
+
+```json
+{
+  "email": "user@example.com",
+  "fullName": "Jane Doe",
+  "location": "Los Angeles, CA",
+  "maritalStatus": "Single",
+  "householdIncomeRange": "$50,000-$74,999",
+  "educationLevel": "Bachelor's Degree",
+  "employmentStatus": "Employed full-time",
+  "acceptedTerms": true,
+  "is18OrOlder": true
+}
+```
+
+## Local Development
+
+```bash
+npm install
+npm start
+```
+
+Runs at `http://localhost:3000`.
+
+## Login and Registration Flow
+
+1. User opens login page and clicks `Continue with Google`.
+2. Browser is redirected to `${REACT_APP_AUTH_BACKEND_URL}/auth/login?...`.
+3. Backend/Auth0 authenticates user.
+4. Backend `/post-login` redirects:
+   - existing user -> home site
+   - new user -> frontend `/register?email=...&fullName=...`
+5. Registration page submits profile data to `${REACT_APP_AUTH_BACKEND_URL}/api/register`.
+6. On success, user is redirected to `https://www.creatingwings.org/`.
+
+## Validation Rules
+
+- Age checkbox must be checked (`I confirm I am 18 or older`)
+- Terms checkbox must be checked
+- Location must match `City, State`
+- Email is read-only and expected from Auth0 redirect query params
 
 ## Available Scripts
 
-In the project directory, you can run:
+- `npm start` - runs development server
+- `npm test` - runs tests
+- `npm run build` - creates production build in `build/`
+- `npm run eject` - ejects CRA config (irreversible)
 
-### `npm start`
+## Deployment Notes
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- Set `REACT_APP_AUTH_BACKEND_URL` to your deployed backend URL.
+- Ensure backend CORS allows this frontend origin for `/api/register`.
+- Ensure Auth0 app settings include correct callback/logout/web origins via backend config.
+- If deploying under a subpath/domain, verify static assets like `/logo.png` resolve correctly.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Troubleshooting
 
-### `npm test`
+- Login button does nothing or redirects incorrectly:
+  - confirm `REACT_APP_AUTH_BACKEND_URL` is set and dev server restarted.
+- Registration fails with network/CORS errors:
+  - confirm backend is running and CORS includes frontend origin.
+- Registration page not prefilled:
+  - verify backend redirects with `email` and `fullName` query params.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
