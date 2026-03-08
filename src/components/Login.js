@@ -1,21 +1,20 @@
+//this is the React login page component for sending the user into the Google/Auth0 login flow
+
+
 import { Component } from "react";
 import { Link } from "react-router-dom";
 
 import "./dummy1_login.css";
 import { withRouter } from "./withRouter";
 
-// You can replace this with Auth0 SDK call
-//const loginWithGoogle = () => {
-    // DUMMY PLACEHOLDER
-//    console.log("Calling Auth0 Google login...");
-//    window.location.href = "/auth/google"; // placeholder
-//};
 
 
 //------------------------------------------------------------------------
-// You can replace this with Auth0 SDK call
-const AUTH_BASE = process.env.REACT_APP_AUTH_BACKEND_URL;
 
+//gets the auth backend URL from a react environment variable
+const AUTH_BASE = process.env.REACT_APP_AUTH_BACKEND_URL;   
+
+//whe called, redirects browser to backend auth route
 const loginWithGoogle = () => {
     window.location.assign(
         `${AUTH_BASE}/auth/login?connection=google-oauth2&returnTo=${encodeURIComponent("/post-login")}` //redirect to post-login route 
@@ -26,6 +25,8 @@ const loginWithGoogle = () => {
 
 // ----------------------------------------------------------------------
 
+
+//defines the login page as a React class component
 class Login extends Component {
     handleLogin = (e) => {              
         e.preventDefault();

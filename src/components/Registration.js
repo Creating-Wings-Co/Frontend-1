@@ -3,21 +3,21 @@
 import { Component } from "react";
 import { Link } from "react-router-dom";
 import { validateTerms } from "../utils/validators";
-
-
 import "./dummy2_register.css";
-
 import termsText from "../assets/terms.txt";
 
-const AUTH_BASE = process.env.REACT_APP_AUTH_BACKEND_URL || "http://localhost:3000";
+//backend base url used when the form submits data
+const AUTH_BASE = process.env.REACT_APP_AUTH_BACKEND_URL || "http://localhost:3000";  
 
+
+//defines the page 
 class Registration extends Component {
   constructor(props) {
     super(props);
 
+    //stores all form values and error messages 
     this.state = {
       email: "",
-      reEmail: "",
       fullName: "",
       is18OrOlder: false,   //changed to be 18 or older confirmation
       location: "",
@@ -35,23 +35,27 @@ class Registration extends Component {
     };
   }
   
-
+  //updates state for normal inputs and dropdowns
   handleChange = (e) => {
     const { name, value } = e.target;
     this.setState({ [name]: value });
   };
 
+  //updates whether the user accepted terms
   handleCheckbox = (e) => {
     this.setState({ acceptTerms: e.target.checked });
   };
 
+  //updates whether the user confirmed they are 18 or older
   handleAgeCheckbox = (e) => {
     this.setState({ is18OrOlder: e.target.checked });
   };
 
+//runs when the user clicks register 
 handleRegister = async (e) => {
-  e.preventDefault(); 
+  e.preventDefault();   //stops browser from doing a normal form submission and page reloads
 
+  //extracts the current form values so the function can use them more easily 
   const {
     email,
     fullName,
@@ -64,7 +68,7 @@ handleRegister = async (e) => {
     acceptTerms,
   } = this.state;
 
-  // Reset previous errors
+  // Reset previous errors so if user fixes something and tries again, stale errors do not stay on screen
   this.setState({ passwordError: "", termsError: "", ageError: "", locationError: "" });
 
   // 1️⃣ Validate age confirmation
@@ -79,7 +83,7 @@ handleRegister = async (e) => {
     this.setState({ termsError });
     return;
   }
-
+  //This checks that location looks like (City, State)
   const locationPattern = /^[A-Za-z .'-]+,\s*[A-Za-z .'-]+$/;
   if (!locationPattern.test(location.trim())) {
     this.setState({ locationError: "Use format: City, State" });
@@ -125,7 +129,8 @@ handleRegister = async (e) => {
       headers: {
         "Content-Type": "application/json",
       },
-      //change request body fields to schema-compatible values (e.g. dropdowns) and only send non-empty optional fields
+
+      //change request body fields to SCHEMA-COMPATIBLE values (e.g. dropdowns) and only send non-empty optional fields
       body: JSON.stringify({     
         email,
         fullName,
@@ -139,17 +144,19 @@ handleRegister = async (e) => {
       }),
     });
 
-    // Placeholder handling
+    // handling failed response
     if (!response.ok) {
       throw new Error("Registration failed");
     }
 
+    // Success handling 
     const data = await response.json();
     console.log("Registration success:", data);
-
     // Registration succeeded, send user to home page.
     window.location.href = "https://www.creatingwings.org/";
 
+    //Error handling 
+    //if anything fails, code logs the error and shows a general message on the page 
   } catch (err) {
     console.error("Registration error:", err);
     this.setState({
@@ -159,7 +166,9 @@ handleRegister = async (e) => {
 };
 
 
-
+  //runs automatically when the component loads
+  //reads query parameters from URL
+  //load terms text file
   componentDidMount() {
     const params = new URLSearchParams(window.location.search);
     const emailFromAuth = params.get("email");
@@ -177,16 +186,19 @@ handleRegister = async (e) => {
       .then((text) => this.setState({ termsContent: text }));
   }
 
+  //opens the modal, disables page scrolling in the background
   openTerms = () => {
     this.setState({ showTerms: true });
     document.body.style.overflow = "hidden";
   };
 
+  //closes the modal, restores page scrolling
   closeTerms = () => {
     this.setState({ showTerms: false });
     document.body.style.overflow = "auto";
   };
 
+  //checks the term box for the user, closes the modal, restores scroling
   agreeAndClose = () => {
     this.setState({ acceptTerms: true, showTerms: false });
     document.body.style.overflow = "auto";
