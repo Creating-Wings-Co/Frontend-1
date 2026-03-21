@@ -174,12 +174,10 @@ handleRegister = async (e) => {
     const emailFromAuth = params.get("email");
     const fullNameFromAuth = params.get("fullName");
 
-    if (emailFromAuth || fullNameFromAuth) {
-      this.setState({
-        email: emailFromAuth || "",
-        fullName: fullNameFromAuth || "",
-      });
-    }
+    this.setState({
+      email: emailFromAuth || "",
+      fullName: fullNameFromAuth || "",
+    });
 
     fetch(termsText)
       .then((res) => res.text())
